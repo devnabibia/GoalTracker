@@ -29,7 +29,14 @@ const navItems = [
   { id: "calendar", label: "Calendar", icon: FiCalendar },
 ];
 
-const dateKey = (date: Date) => {\n  const year = date.getFullYear();\n  const month = String(date.getMonth() + 1).padStart(2, "0");\n  const day = String(date.getDate()).padStart(2, "0");\n  return `${year}-${month}-${day}`;\n};\n\nconst dateLabel = (value?: string) => {
+const dateKey = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const dateLabel = (value?: string) => {
   if (!value) return "No deadline";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "No deadline" : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -221,7 +228,7 @@ const Workspace: React.FC = () => {
               </section>
               <section className="gt-calendar-grid">
                 <div className="gt-panel"><div className="gt-panel-heading"><div><span className="gt-eyebrow">MONTH AT A GLANCE</span><h2>Choose a date</h2></div></div><Calendar value={selectedDate} onChange={value => setSelectedDate(value as Date)} /></div>
-                <div className="gt-panel"><div className="gt-panel-heading"><div><span className="gt-eyebrow">YOUR SCHEDULE</span><h2>{selectedDate.toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"})}</h2></div><span className="gt-period">{selectedDayItems.length} due</span></div>{selectedDayItems.length ? selectedDayItems.map(item => renderEntry(item, item.kind)) : <div className="gt-empty"><span><FiCalendar /></span><strong>Nothing due on this day.</strong><p>Enjoy the breathing room or plan your next step.</p></div>}<div className="gt-upcoming"><strong>Upcoming deadlines</strong>{datedItems.filter(item => item.dueDate >= new Date().toISOString().slice(0,10) && item.status !== "completed").sort((a,b) => (a.dueDate || "").localeCompare(b.dueDate || "")).slice(0,5).map(item => <button key={item.id} onClick={() => setSelectedDate(new Date(item.dueDate + "T00:00:00"))}><span>{item.title}</span><small>{dateLabel(item.dueDate)}</small></button>)}</div></div>
+                <div className="gt-panel"><div className="gt-panel-heading"><div><span className="gt-eyebrow">YOUR SCHEDULE</span><h2>{selectedDate.toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"})}</h2></div><span className="gt-period">{selectedDayItems.length} due</span></div>{selectedDayItems.length ? selectedDayItems.map(item => renderEntry(item, item.kind)) : <div className="gt-empty"><span><FiCalendar /></span><strong>Nothing due on this day.</strong><p>Enjoy the breathing room or plan your next step.</p></div>}<div className="gt-upcoming"><strong>Upcoming deadlines</strong>{datedItems.filter(item => item.dueDate >= dateKey(new Date()) && item.status !== "completed").sort((a,b) => (a.dueDate || "").localeCompare(b.dueDate || "")).slice(0,5).map(item => <button key={item.id} onClick={() => setSelectedDate(new Date(item.dueDate + "T00:00:00"))}><span>{item.title}</span><small>{dateLabel(item.dueDate)}</small></button>)}</div></div>
               </section>
             </>
           ) : (
