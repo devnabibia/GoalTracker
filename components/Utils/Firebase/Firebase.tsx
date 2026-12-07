@@ -1,21 +1,17 @@
-// Import the functions you need from the SDKs you need
-import { useState, useEffect } from "react";
-import { initializeApp } from "firebase/app";
+import { useEffect, useState } from "react";
+import { getApp, getApps, initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import {
-  getAuth,
   createUserWithEmailAndPassword,
+  getAuth,
   onAuthStateChanged,
-  signOut,
   signInWithEmailAndPassword,
-  User 
-} from "firebase/auth";
-import {
-  signInWithPopup,
+  signOut,
+  type User,
   GoogleAuthProvider,
+  signInWithPopup,
 } from "firebase/auth";
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: "progresspal-fb266.firebaseapp.com",
@@ -26,40 +22,29 @@ const firebaseConfig = {
   measurementId: "G-G8HZMMD2KV",
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const db = getFirestore(app);
-export default getFirestore(app);
+export const auth = getAuth(app);
+export default db;
 
-const auth = getAuth();
-
-//signup reusable function module
 export function signUp(email: string, password: string) {
   return createUserWithEmailAndPassword(auth, email, password);
 }
-//signin reusable function module
+
 export function logIn(email: string, password: string) {
   return signInWithEmailAndPassword(auth, email, password);
 }
-//logout reusable function module
+
 export function Logout() {
   return signOut(auth);
 }
 
 export function googleAuth() {
-  const provider = new GoogleAuthProvider();
-  return signInWithPopup(auth, provider);
+  return signInWithPopup(auth, new GoogleAuthProvider());
 }
 
-//custom hook for signUp
 export function UseAuth() {
-    const [currentUser, setCurrentUser] = useState<User | null>(null);
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user: any) => {
-      setCurrentUser(user);
-    });
-    return () => unsubscribe();
-  }, []);
-
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  useEffect(() => onAuthStateChanged(auth, setCurrentUser), []);
   return currentUser;
 }
