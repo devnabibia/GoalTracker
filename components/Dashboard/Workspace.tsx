@@ -86,13 +86,13 @@ const Workspace: React.FC = () => {
   const datedItems = [...goals.map(item => ({...item, kind: "goals" as EntryKind})), ...tasks.map(item => ({...item, kind: "todos" as EntryKind}))].filter(item => item.dueDate);
   const selectedDayItems = datedItems.filter(item => item.dueDate === dateKey(selectedDate));
   const enableReminders = async () => {
-    if (typeof window === "undefined" || !("Notification" in window)) { window.alert("This browser does not support notifications."); return; }
+    if (typeof Notification === "undefined") { window.alert("This browser does not support notifications."); return; }
     const permission = await Notification.requestPermission();
     setRemindersEnabled(permission === "granted");
     if (permission !== "granted") window.alert("Notifications were not enabled. You can change this in your browser settings.");
   };
   React.useEffect(() => {
-    if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "granted") return;
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
     const today = dateKey(new Date());
     [...goals, ...tasks].filter(item => item.dueDate === today && item.status !== "completed" && !notified.current.has(item.id)).forEach(item => {
       new Notification("GoalTracker reminder", { body: `Due today: ${item.title}` });
