@@ -120,3 +120,20 @@ body {
 @media(max-width:1050px){.gt-sidebar{width:220px}.gt-main{width:calc(100% - 220px);margin-left:220px}.gt-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gt-overview-grid{grid-template-columns:1fr 1fr}.gt-progress-layout{gap:18px}.gt-ring{width:125px;height:125px}.gt-ring>div{width:99px;height:99px}}
 @media(max-width:760px){.gt-sidebar{transform:translateX(-100%);transition:transform .25s ease;width:265px;box-shadow:none}.gt-sidebar.is-open{transform:translateX(0);box-shadow:12px 0 35px #211b351c}.gt-main{width:100%;margin-left:0}.gt-mobile-menu{display:grid;place-items:center}.gt-topbar{height:62px;padding:0 18px;justify-content:flex-start;gap:14px}.gt-topbar-right{margin-left:auto}.gt-topbar-right>span:not(.gt-live-dot){display:none}.gt-content{padding:30px 18px 20px}.gt-overview-grid{grid-template-columns:1fr}.gt-progress-layout{justify-content:flex-start}.gt-focus-panel{min-height:220px}.gt-welcome{align-items:flex-start}.gt-welcome h1{font-size:27px}.gt-stat-card{min-height:115px;padding:15px}.gt-panel{padding:18px}.gt-footer{padding-top:20px}}
 @media(max-width:430px){.gt-stat-grid{gap:9px}.gt-stat-card>strong{font-size:24px}.gt-stat-card{padding:13px;min-height:108px}.gt-stat-top{font-size:10px}.gt-welcome{display:block}.gt-welcome>.gt-primary{margin-top:17px}.gt-progress-layout{gap:13px}.gt-ring{width:112px;height:112px}.gt-ring>div{width:88px;height:88px}.gt-ring strong{font-size:24px}.gt-form-row{grid-template-columns:1fr}.gt-modal{padding:20px}.gt-breadcrumb{font-size:11px}}
+
+.gt-calendar-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gt-calendar-grid .react-calendar{width:100%;border:0;font:inherit;color:var(--gt-ink);background:transparent}
+.gt-calendar-grid .react-calendar__navigation{display:flex;gap:7px;margin-bottom:14px}
+.gt-calendar-grid .react-calendar__navigation button{min-width:34px;background:#f7f5fc;border:0;border-radius:7px;color:#5d566f;font-weight:700}
+.gt-calendar-grid .react-calendar__navigation button:disabled{opacity:.4}
+.gt-calendar-grid .react-calendar__month-view__weekdays{font-size:9px;color:#9a96a4;text-transform:uppercase}
+.gt-calendar-grid .react-calendar__tile{border:0;background:transparent;padding:12px 5px;border-radius:8px;color:#5d5969;font-size:11px}
+.gt-calendar-grid .react-calendar__tile:enabled:hover{background:#f4f1ff}
+.gt-calendar-grid .react-calendar__tile--now{background:#f4f1ff;color:#7157e8;font-weight:800}
+.gt-calendar-grid .react-calendar__tile--active{background:#7157e8!important;color:#fff!important}
+.gt-upcoming{border-top:1px solid var(--gt-line);margin-top:18px;padding-top:15px}
+.gt-upcoming>strong{font-size:11px;display:block;margin-bottom:8px}
+.gt-upcoming button{width:100%;border:0;border-bottom:1px solid #f3f2f6;background:transparent;padding:10px 0;display:flex;justify-content:space-between;gap:10px;text-align:left;cursor:pointer}
+.gt-upcoming button span{font-size:10px;color:#5c5868;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gt-upcoming button small{font-size:9px;color:#9995a4;white-space:nowrap}
+@media(max-width:760px){.gt-calendar-grid{grid-template-columns:1fr}}
