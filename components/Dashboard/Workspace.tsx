@@ -47,14 +47,13 @@ const Workspace: React.FC = () => {
   const [saving, setSaving] = React.useState(false);
   const [form, setForm] = React.useState({ title: "", description: "", priority: "Medium", dueDate: "" });
 
+  React.useEffect(() => onAuthStateChanged(auth, current => { setUser(current); setAuthReady(true); }), []);
+
   React.useEffect(() => {
-    if (user === null) {
-      const timer = window.setTimeout(() => router.replace("/login"), 500);
-      return () => window.clearTimeout(timer);
-    }
-    if (!user) return;
-    const goalsQuery = query(collection(db, "goals"), where("uid", "==", user.uid), orderBy("createdAt", "desc"));
-    const tasksQuery = query(collection(db, "todos"), where("uid", "==", user.uid), orderBy("createdAt", "desc"));
+    if (!authReady) return;
+    if (!user) { router.replace("/login"); return; }
+    const goalsQuery = query(collection(db, "goals"), where("uid", "==", user.uid));
+    const tasksQuery = query(collection(db, "todos"), where("uid", "==", user.uid));
     const stopGoals = onSnapshot(goalsQuery, snapshot => {
       setGoals(snapshot.docs.map(item => ({ id: item.id, ...item.data() } as Entry)).sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
       setLoading(false);
