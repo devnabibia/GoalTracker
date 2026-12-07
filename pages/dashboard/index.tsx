@@ -1,8 +1,15 @@
 import React from "react";
-import Dashboard from "../../components/Dashboard";
+import Head from "next/head";
+import Workspace from "../../components/Dashboard/Workspace";
 
-const index = () => {
-  return <Dashboard />;
-};
+const DashboardPage = () => (
+  <>
+    <Head>
+      <title>Workspace · GoalTracker</title>
+      <meta name="description" content="Your personal goals and productivity workspace." />
+    </Head>
+    <Workspace />
+  </>
+);
 
-export default index;
+export default DashboardPage;
