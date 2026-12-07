@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsExistingDocument() {
+      return signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    function ownsNewDocument() {
+      return signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /{collectionName}/{documentId} {
+      allow read: if collectionName in ['goals', 'todos', 'completedGoals', 'completedTodos']
+                  && ownsExistingDocument();
+      allow create: if collectionName in ['goals', 'todos', 'completedGoals', 'completedTodos']
+                    && ownsNewDocument();
+      allow update: if collectionName in ['goals', 'todos', 'completedGoals', 'completedTodos']
+                    && ownsExistingDocument()
+                    && ownsNewDocument();
+      allow delete: if collectionName in ['goals', 'todos', 'completedGoals', 'completedTodos']
+                    && ownsExistingDocument();
+    }
+  }
+}
