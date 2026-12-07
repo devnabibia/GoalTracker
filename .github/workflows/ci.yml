@@ -18,7 +18,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - name: Regenerate lockfile
         run: npm install --package-lock-only --ignore-scripts
@@ -34,6 +34,19 @@ jobs:
           fi
       - name: Install dependencies
         run: npm ci
+      - name: Apply compatible dependency security fixes
+        continue-on-error: true
+        run: npm audit fix
+      - name: Commit dependency security fixes
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- package-lock.json; then
+            git add package-lock.json
+            git commit -m "chore: apply compatible dependency security fixes"
+            git push
+          fi
       - name: Dependency security audit
         run: |
           npm audit --json > npm-audit.json || true
