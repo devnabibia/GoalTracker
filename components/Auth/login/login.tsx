@@ -95,9 +95,7 @@ const Login = () => {
             <Button className="bg-card hover:bg-background text-white w-40 rounded-lg" disabled={isLoading.emailAuth}>
               LOGIN
             </Button>
-            {/* <Link href="/forgotpassword" className="lg:py-0 pt-3">
-              Forgot your password?
-            </Link> */}
+            <Link href="/forgotpassword" className="lg:py-0 pt-3 text-sm text-gray-600 hover:text-black">Forgot your password?</Link>
           </div>
           <Link
             href="/signup"
