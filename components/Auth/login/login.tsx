@@ -30,7 +30,6 @@ const Login = () => {
       setIsLoading({...isLoading, emailAuth:true})
       await logIn(user.email, user.password);
       toast.success(`Set goals and make it happen!`);
-      localStorage.setItem("user", JSON.stringify(user));
       setTimeout(() => {
         router.push("/dashboard");
       }, 2500);
@@ -57,13 +56,6 @@ const Login = () => {
       setIsLoading({...isLoading, googleAuth:false})
     });
   };
-
-  React.useEffect(() => {
-    const userObj = JSON.parse(localStorage.getItem("user") || "null");
-    if (userObj && userObj !== "null") {
-      setUser(userObj);
-    }
-  }, []);
 
   return (
     <main className="sm:grid sm:grid-cols-2 overflow-y-hidden h-full 2xl:container 2xl:mx-auto">
