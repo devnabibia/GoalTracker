@@ -29,7 +29,7 @@ const navItems = [
   { id: "calendar", label: "Calendar", icon: FiCalendar },
 ];
 
-const dateLabel = (value?: string) => {
+const dateKey = (date: Date) => {\n  const year = date.getFullYear();\n  const month = String(date.getMonth() + 1).padStart(2, "0");\n  const day = String(date.getDate()).padStart(2, "0");\n  return `${year}-${month}-${day}`;\n};\n\nconst dateLabel = (value?: string) => {
   if (!value) return "No deadline";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "No deadline" : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -77,7 +77,7 @@ const Workspace: React.FC = () => {
   const completed = completedGoals.length + completedTasks.length;
   const progress = total ? Math.round(completed / total * 100) : 0;
   const datedItems = [...goals.map(item => ({...item, kind: "goals" as EntryKind})), ...tasks.map(item => ({...item, kind: "todos" as EntryKind}))].filter(item => item.dueDate);
-  const selectedDayItems = datedItems.filter(item => item.dueDate === selectedDate.toISOString().slice(0, 10));
+  const selectedDayItems = datedItems.filter(item => item.dueDate === dateKey(selectedDate));
   const enableReminders = async () => {
     if (typeof window === "undefined" || !("Notification" in window)) { window.alert("This browser does not support notifications."); return; }
     const permission = await Notification.requestPermission();
@@ -86,7 +86,7 @@ const Workspace: React.FC = () => {
   };
   React.useEffect(() => {
     if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "granted") return;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = dateKey(new Date());
     [...goals, ...tasks].filter(item => item.dueDate === today && item.status !== "completed" && !notified.current.has(item.id)).forEach(item => {
       new Notification("GoalTracker reminder", { body: `Due today: ${item.title}` });
       notified.current.add(item.id);
