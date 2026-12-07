@@ -6,6 +6,7 @@ import {
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   type User,
   GoogleAuthProvider,
@@ -35,7 +36,7 @@ export function logIn(email: string, password: string) {
   return signInWithEmailAndPassword(auth, email, password);
 }
 
-export function Logout() {
+export function resetPassword(email: string) {\n  return sendPasswordResetEmail(auth, email);\n}\n\nexport function Logout() {
   return signOut(auth);
 }
 
