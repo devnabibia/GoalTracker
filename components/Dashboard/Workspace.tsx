@@ -83,7 +83,7 @@ const Workspace: React.FC = () => {
   const total = goals.length + tasks.length;
   const completed = completedGoals.length + completedTasks.length;
   const progress = total ? Math.round(completed / total * 100) : 0;
-  const datedItems = [...goals.map(item => ({...item, kind: "goals" as EntryKind})), ...tasks.map(item => ({...item, kind: "todos" as EntryKind}))].filter(item => item.dueDate);
+  const datedItems = [...goals.map(item => ({...item, kind: "goals" as EntryKind})), ...tasks.map(item => ({...item, kind: "todos" as EntryKind}))].filter((item): item is Entry & { kind: EntryKind; dueDate: string } => Boolean(item.dueDate));
   const selectedDayItems = datedItems.filter(item => item.dueDate === dateKey(selectedDate));
   const enableReminders = async () => {
     if (typeof Notification === "undefined") { window.alert("This browser does not support notifications."); return; }
