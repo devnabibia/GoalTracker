@@ -7,6 +7,8 @@ import {
 import { FiActivity, FiArrowUpRight, FiCalendar, FiCheck, FiCheckCircle, FiChevronDown, FiCircle, FiClock, FiFlag, FiHome, FiLogOut, FiMenu, FiPlus, FiSearch, FiTarget, FiTrash2, FiTrendingUp, FiX } from "react-icons/fi";
 import { Logout, auth, db } from "../Utils/Firebase/Firebase";
 import { onAuthStateChanged, type User } from "firebase/auth";
+import Calendar from "react-calendar";
+import "react-calendar/dist/Calendar.css";
 
 type Entry = {
   id: string;
@@ -24,6 +26,7 @@ const navItems = [
   { id: "overview", label: "Overview", icon: FiHome },
   { id: "goals", label: "Goals", icon: FiTarget },
   { id: "tasks", label: "Tasks", icon: FiCheckCircle },
+  { id: "calendar", label: "Calendar", icon: FiCalendar },
 ];
 
 const dateLabel = (value?: string) => {
@@ -46,6 +49,9 @@ const Workspace: React.FC = () => {
   const [search, setSearch] = React.useState("");
   const [saving, setSaving] = React.useState(false);
   const [form, setForm] = React.useState({ title: "", description: "", priority: "Medium", dueDate: "" });
+  const [selectedDate, setSelectedDate] = React.useState(new Date());
+  const [remindersEnabled, setRemindersEnabled] = React.useState(false);
+  const notified = React.useRef<Set<string>>(new Set());
 
   React.useEffect(() => onAuthStateChanged(auth, current => { setUser(current); setAuthReady(true); }), []);
 
@@ -70,6 +76,22 @@ const Workspace: React.FC = () => {
   const total = goals.length + tasks.length;
   const completed = completedGoals.length + completedTasks.length;
   const progress = total ? Math.round(completed / total * 100) : 0;
+  const datedItems = [...goals.map(item => ({...item, kind: "goals" as EntryKind})), ...tasks.map(item => ({...item, kind: "todos" as EntryKind}))].filter(item => item.dueDate);
+  const selectedDayItems = datedItems.filter(item => item.dueDate === selectedDate.toISOString().slice(0, 10));
+  const enableReminders = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) { window.alert("This browser does not support notifications."); return; }
+    const permission = await Notification.requestPermission();
+    setRemindersEnabled(permission === "granted");
+    if (permission !== "granted") window.alert("Notifications were not enabled. You can change this in your browser settings.");
+  };
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "granted") return;
+    const today = new Date().toISOString().slice(0, 10);
+    [...goals, ...tasks].filter(item => item.dueDate === today && item.status !== "completed" && !notified.current.has(item.id)).forEach(item => {
+      new Notification("GoalTracker reminder", { body: `Due today: ${item.title}` });
+      notified.current.add(item.id);
+    });
+  }, [goals, tasks]);
   const firstName = user?.displayName?.split(" ")[0] || user?.email?.split("@")[0] || "there";
   const visibleItems = (active === "goals" ? goals : tasks).filter(item => item.title.toLowerCase().includes(search.toLowerCase()));
   const openCreate = (entryKind: EntryKind) => {
@@ -190,6 +212,17 @@ const Workspace: React.FC = () => {
               </section>
 
               <section className="gt-panel gt-recent-panel"><div className="gt-panel-heading"><div><span className="gt-eyebrow">STAY ON TRACK</span><h2>Recent goals</h2></div><button className="gt-text-button" onClick={() => setActive("goals")}>View all <FiArrowUpRight /></button></div>{loading ? <div className="gt-empty">Loading your workspace…</div> : goals.length ? goals.slice(0, 4).map(item => renderEntry(item, "goals")) : <div className="gt-empty"><span><FiTarget /></span><strong>Your next chapter starts here.</strong><p>Create your first goal and make it real.</p><button className="gt-primary" onClick={() => openCreate("goals")}><FiPlus /> Create a goal</button></div>}</section>
+            </>
+          ) : active === "calendar" ? (
+            <>
+              <section className="gt-welcome">
+                <div><div className="gt-eyebrow">PLAN YOUR NEXT MOVE</div><h1>Your calendar</h1><p>Keep deadlines visible and stay ahead of your commitments.</p></div>
+                <button className="gt-primary" onClick={enableReminders}><FiClock /> {remindersEnabled ? "Reminders enabled" : "Enable reminders"}</button>
+              </section>
+              <section className="gt-calendar-grid">
+                <div className="gt-panel"><div className="gt-panel-heading"><div><span className="gt-eyebrow">MONTH AT A GLANCE</span><h2>Choose a date</h2></div></div><Calendar value={selectedDate} onChange={value => setSelectedDate(value as Date)} /></div>
+                <div className="gt-panel"><div className="gt-panel-heading"><div><span className="gt-eyebrow">YOUR SCHEDULE</span><h2>{selectedDate.toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"})}</h2></div><span className="gt-period">{selectedDayItems.length} due</span></div>{selectedDayItems.length ? selectedDayItems.map(item => renderEntry(item, item.kind)) : <div className="gt-empty"><span><FiCalendar /></span><strong>Nothing due on this day.</strong><p>Enjoy the breathing room or plan your next step.</p></div>}<div className="gt-upcoming"><strong>Upcoming deadlines</strong>{datedItems.filter(item => item.dueDate >= new Date().toISOString().slice(0,10) && item.status !== "completed").sort((a,b) => (a.dueDate || "").localeCompare(b.dueDate || "")).slice(0,5).map(item => <button key={item.id} onClick={() => setSelectedDate(new Date(item.dueDate + "T00:00:00"))}><span>{item.title}</span><small>{dateLabel(item.dueDate)}</small></button>)}</div></div>
+              </section>
             </>
           ) : (
             <>
