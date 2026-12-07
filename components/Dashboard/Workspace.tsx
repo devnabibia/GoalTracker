@@ -98,7 +98,7 @@ const Workspace: React.FC = () => {
       new Notification("GoalTracker reminder", { body: `Due today: ${item.title}` });
       notified.current.add(item.id);
     });
-  }, [goals, tasks]);
+  }, [goals, tasks, remindersEnabled]);
   const firstName = user?.displayName?.split(" ")[0] || user?.email?.split("@")[0] || "there";
   const visibleItems = (active === "goals" ? goals : tasks).filter(item => item.title.toLowerCase().includes(search.toLowerCase()));
   const openCreate = (entryKind: EntryKind) => {
