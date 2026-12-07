@@ -10,6 +10,8 @@ GoalTracker is a personal productivity workspace for turning long-term goals int
 - Create goals and tasks with descriptions, priorities and due dates
 - Mark items complete or active, and delete items
 - Overview dashboard with completion metrics and progress visualization
+- Monthly calendar and upcoming deadline agenda
+- Opt-in browser notifications for tasks due today while the workspace is open
 - Search goals and tasks
 - Responsive workspace for desktop, tablet and mobile
 
