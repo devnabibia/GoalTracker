@@ -1,11 +1,12 @@
 import React from "react";
 import { useRouter } from "next/router";
 import {
-  addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query,
+  addDoc, collection, deleteDoc, doc, onSnapshot, query,
   serverTimestamp, updateDoc, where
 } from "firebase/firestore";
 import { FiActivity, FiArrowUpRight, FiCalendar, FiCheck, FiCheckCircle, FiChevronDown, FiCircle, FiClock, FiFlag, FiHome, FiLogOut, FiMenu, FiPlus, FiSearch, FiTarget, FiTrash2, FiTrendingUp, FiX } from "react-icons/fi";
-import { Logout, UseAuth, db } from "../Utils/Firebase/Firebase";
+import { Logout, auth, db } from "../Utils/Firebase/Firebase";
+import { onAuthStateChanged, type User } from "firebase/auth";
 
 type Entry = {
   id: string;
@@ -32,7 +33,8 @@ const dateLabel = (value?: string) => {
 };
 
 const Workspace: React.FC = () => {
-  const user = UseAuth();
+  const [user, setUser] = React.useState<User | null>(null);
+  const [authReady, setAuthReady] = React.useState(false);
   const router = useRouter();
   const [active, setActive] = React.useState("overview");
   const [goals, setGoals] = React.useState<Entry[]>([]);
@@ -54,15 +56,15 @@ const Workspace: React.FC = () => {
     const goalsQuery = query(collection(db, "goals"), where("uid", "==", user.uid), orderBy("createdAt", "desc"));
     const tasksQuery = query(collection(db, "todos"), where("uid", "==", user.uid), orderBy("createdAt", "desc"));
     const stopGoals = onSnapshot(goalsQuery, snapshot => {
-      setGoals(snapshot.docs.map(item => ({ id: item.id, ...item.data() } as Entry)));
+      setGoals(snapshot.docs.map(item => ({ id: item.id, ...item.data() } as Entry)).sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
       setLoading(false);
     }, () => setLoading(false));
     const stopTasks = onSnapshot(tasksQuery, snapshot => {
-      setTasks(snapshot.docs.map(item => ({ id: item.id, ...item.data() } as Entry)));
+      setTasks(snapshot.docs.map(item => ({ id: item.id, ...item.data() } as Entry)).sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
       setLoading(false);
     }, () => setLoading(false));
     return () => { stopGoals(); stopTasks(); };
-  }, [user, router]);
+  }, [user, authReady, router]);
 
   const completedGoals = goals.filter(item => item.status === "completed");
   const completedTasks = tasks.filter(item => item.status === "completed");
