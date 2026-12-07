@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, type Firestore } from "firebase/firestore";
 import {
   createUserWithEmailAndPassword,
   getAuth,
@@ -11,10 +11,11 @@ import {
   type User,
   GoogleAuthProvider,
   signInWithPopup,
+  type Auth,
 } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "",
   authDomain: "progresspal-fb266.firebaseapp.com",
   projectId: "progresspal-fb266",
   storageBucket: "progresspal-fb266.appspot.com",
@@ -23,9 +24,13 @@ const firebaseConfig = {
   measurementId: "G-G8HZMMD2KV",
 };
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const db = getFirestore(app);
-export const auth = getAuth(app);
+// Firebase browser services are initialized only in the browser. Next.js imports
+// this module during server-side rendering and static page generation as well.
+const app = typeof window !== "undefined"
+  ? (getApps().length ? getApp() : initializeApp(firebaseConfig))
+  : null;
+export const db = app ? getFirestore(app) : (null as unknown as Firestore);
+export const auth = app ? getAuth(app) : (null as unknown as Auth);
 export default db;
 
 export function signUp(email: string, password: string) {
