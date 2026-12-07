@@ -36,7 +36,11 @@ export function logIn(email: string, password: string) {
   return signInWithEmailAndPassword(auth, email, password);
 }
 
-export function resetPassword(email: string) {\n  return sendPasswordResetEmail(auth, email);\n}\n\nexport function Logout() {
+export function resetPassword(email: string) {
+  return sendPasswordResetEmail(auth, email);
+}
+
+export function Logout() {
   return signOut(auth);
 }
 
